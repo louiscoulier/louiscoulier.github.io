@@ -105,6 +105,17 @@ nav ul a:hover { color: var(--blanc); border-color: var(--electrique); }
 .bandeau h3 { margin-bottom: .3rem; }
 .ac { padding-left: 1.2rem; margin: 0; }
 
+/* Référentiel : une carte par compétence, avec les niveaux BUT1 et BUT2 */
+.niveau { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--trait); }
+.niveau h4 { margin: 0 0 .5rem; font-family: var(--titres); font-size: 1rem; line-height: 1.35; }
+.statut { display: inline-block; font-size: .8rem; padding: .05rem .6rem; margin-left: .5rem;
+          border-radius: 99px; border: 1px solid var(--electrique); font-family: var(--texte); }
+.statut.valide { background: var(--electrique); }          /* BUT1 validé : pastille pleine */
+.carte.choisie { border-color: var(--electrique); box-shadow: 0 0 0 1px var(--electrique); }
+.code { font-family: var(--titres); color: var(--electrique); font-weight: 700; }
+.tags { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: .5rem; }
+.tags span { border: 1px solid var(--electrique); border-radius: 6px; padding: 0 .5rem; font-size: .9rem; color: var(--electrique); }
+
 /* Projet : bloc repliable (balise <details>) */
 details.projet { background: var(--nuit-2); border: 1px solid var(--trait); border-radius: 12px;
                  margin-top: 1.2rem; overflow: hidden; }
@@ -155,8 +166,8 @@ footer a { color: var(--blanc); }
     <a class="logo" href="#accueil" id="logo-nom">Portfolio</a>
     <ul>
       <li><a href="#accueil">Accueil</a></li>
-      <li><a href="#presentation">Présentation</a></li>
-      <li><a href="#competence">Compétences</a></li>
+      <li><a href="#presentation">Rubrique 1 : Présentation</a></li>
+      <li><a href="#competence">Rubrique 2 : Compétence BUT2</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
   </nav>
@@ -194,6 +205,10 @@ footer a { color: var(--blanc); }
   <section id="competence">
     <div class="conteneur">
       <h2>Rubrique 2 : Développement d’une compétence de BUT2</h2>
+      <p>Voici les compétences de mon parcours Électronique et Systèmes Embarqués, avec les apprentissages critiques du BUT1 (validés) et du BUT2 (en cours de validation).</p>
+      <!-- Cartes du référentiel (générées depuis « competences » dans le contenu) -->
+      <div class="grille" id="referentiel"></div>
+      <!-- Ma compétence choisie pour le portfolio (générée depuis « competenceChoisie ») -->
       <div class="bandeau" id="competence-bandeau"></div>
       <h3>Projets et preuves</h3>
       <div id="projets"></div>
@@ -272,23 +287,97 @@ const SITE = {
       r: "<span class='a-completer'>À compléter : stages, jobs, projets personnels, engagements.</span>" }
   ],
 
-  /* ---------- RUBRIQUE 2 : la compétence choisie ----------
-     Tu n’as pas encore choisi : laisse vide ("") pour l’instant.
-     Programme national du BUT GEII :
-     https://www.enseignementsup-recherche.gouv.fr/sites/default/files/2023-12/g-nie-lectrique-et-informatiqueindustrielle-30834.pdf */
-  competence: {
-    nom: "",                 // ex : recopie l’intitulé exact du programme national
-    description: "",         // une ou deux phrases sur ce que couvre la compétence
-    apprentissagesCritiques: [
-      // Ajoute une ligne entre guillemets par apprentissage critique, par exemple :
-      // "AC xx.xx : intitulé recopié du programme",
-    ]
-  },
+  /* ---------- RUBRIQUE 2 : référentiel de compétences (parcours ESE) ----------
+     Source : référentiel de compétences GEII, parcours Électronique et Systèmes Embarqués.
+     Seuls les niveaux BUT1 (validés) et BUT2 (en cours) sont repris.
+     statut : "Validé" = pastille bleue pleine ; "En cours" = pastille vide.
+     Quand tu valides un niveau, remplace "En cours" par "Validé". */
+  competences: [
+    {
+      id: "concevoir",
+      nom: "Concevoir",
+      intitule: "Concevoir la partie GEII d’un système",
+      niveaux: [
+        { niveau: "BUT1", statut: "Validé",
+          titre: "Mener une conception partielle intégrant une démarche projet",
+          ac: [
+            { code: "AC11.01", texte: "Produire une analyse fonctionnelle d’un système simple" },
+            { code: "AC11.02", texte: "Réaliser un prototype pour des solutions techniques matériel et/ou logiciel" },
+            { code: "AC11.03", texte: "Rédiger un dossier de fabrication à partir d’un dossier de conception" }
+          ] },
+        { niveau: "BUT2", statut: "En cours",
+          titre: "Concevoir un système en fiabilisant les solutions proposées",
+          ac: [
+            { code: "AC21.01", texte: "Proposer des solutions techniques liées à l’analyse fonctionnelle" },
+            { code: "AC21.02", texte: "Dérisquer les solutions techniques retenues" }
+          ] }
+      ]
+    },
+    {
+      id: "verifier",
+      nom: "Vérifier",
+      intitule: "Vérifier la partie GEII d’un système",
+      niveaux: [
+        { niveau: "BUT1", statut: "Validé",
+          titre: "Effectuer les tests et mesures nécessaires à une vérification d’un système",
+          ac: [
+            { code: "AC12.01", texte: "Appliquer une procédure d’essais" },
+            { code: "AC12.02", texte: "Identifier un dysfonctionnement" },
+            { code: "AC12.03", texte: "Décrire un dysfonctionnement" }
+          ] },
+        { niveau: "BUT2", statut: "En cours",
+          titre: "Mettre en place un protocole de tests pour valider le fonctionnement d’un système",
+          ac: [
+            { code: "AC22.01", texte: "Identifier les tests et mesures à mettre en place pour valider le fonctionnement d’un système" },
+            { code: "AC22.02", texte: "Certifier le fonctionnement d’un nouvel équipement industriel" }
+          ] }
+      ]
+    },
+    {
+      id: "maintenir",
+      nom: "Maintenir",
+      intitule: "Assurer le maintien en condition opérationnelle d’un système",
+      niveaux: [
+        /* Pas de niveau BUT1 pour cette compétence dans le référentiel */
+        { niveau: "BUT2", statut: "En cours",
+          titre: "Intervenir sur un système pour effectuer une opération de maintenance",
+          ac: [
+            { code: "AC23.01", texte: "Exécuter l’entretien et le contrôle d’un système en respectant une procédure" },
+            { code: "AC23.02", texte: "Exécuter une opération de maintenance (corrective, préventive, améliorative)" },
+            { code: "AC23.03", texte: "Diagnostiquer un dysfonctionnement dans un système" },
+            { code: "AC23.04", texte: "Identifier la cause racine du dysfonctionnement" }
+          ] }
+      ]
+    },
+    {
+      id: "implanter",
+      nom: "Implanter",
+      intitule: "Implanter un système matériel ou logiciel",
+      niveaux: [
+        /* Pas de niveau BUT1 pour cette compétence dans le référentiel */
+        { niveau: "BUT2", statut: "En cours",
+          titre: "Réaliser un système en mettant en place une démarche qualité en conformité avec le dossier de fabrication",
+          ac: [
+            { code: "AC24.01ESE", texte: "Appliquer une procédure de fabrication pour implanter les composants matériels et/ou logiciels dans un système" },
+            { code: "AC24.02ESE", texte: "Évaluer la conformité du système" }
+          ] }
+      ]
+    }
+  ],
+
+  /* La compétence que tu développes dans ton portfolio (une seule).
+     Tu n’as pas encore choisi : laisse "" pour l’instant.
+     Quand tu auras décidé, écris son id : "concevoir", "verifier", "maintenir" ou "implanter". */
+  competenceChoisie: "",
+  /* Pourquoi cette compétence ? Comment tes projets la développent ? */
+  choixExplication: "",
 
   /* ---------- Les projets (le cœur du portfolio) ----------
      POUR AJOUTER UN PROJET : copie un bloc complet { ... }, colle-le
      à la suite (sans oublier la virgule entre deux blocs) et remplis-le.
      Une valeur vide ("") affiche automatiquement « À compléter ».
+     "ac" : codes des apprentissages critiques mobilisés, ex : ["AC21.01", "AC22.01"]
+     (les codes sont ceux du référentiel ci-dessus).
      "preuves" : liste de fichiers placés dans images/ ou documents/.
        type "image" : photo, capture, schéma  | type "pdf" : document | type "lien" : adresse web */
   projets: [
@@ -297,7 +386,7 @@ const SITE = {
       type: "Projet SAE",        // SAE, Projet tuteuré, Projet personnel, Stage…
       contexte: "",              // pourquoi ce projet, avec qui, quand
       objectifs: "Concevoir une station météo connectée, autonome en énergie, avec acquisition de données de capteurs (anémomètre, pluviomètre) autour d’un microcontrôleur STM32F303K8.",
-      competences: "",           // les apprentissages critiques mobilisés
+      ac: [], competences: "",           // les apprentissages critiques mobilisés
       travailPerso: "Programmation du STM32 en C avec STM32CubeIDE, simulation et acquisition des données capteurs, gestion de l’alimentation par panneau solaire et batterie Li-Ion. À préciser : ta part exacte dans le projet.",
       difficultes: "",
       solutions: "",
@@ -311,7 +400,7 @@ const SITE = {
       titre: "Commande d’un moteur pas à pas avec un STM32",
       type: "Projet",
       contexte: "", objectifs: "Commander un moteur pas à pas avec un microcontrôleur STM32.",
-      competences: "", travailPerso: "", difficultes: "", solutions: "",
+      ac: [], competences: "", travailPerso: "", difficultes: "", solutions: "",
       preuves: [], bilan: ""
     }
   ],
@@ -364,14 +453,23 @@ $("presentation-cartes").innerHTML = SITE.presentation
   .map(p => "<article class='carte'><h3>" + p.q + "</h3><p>" + p.r + "</p></article>")
   .join("");
 
-/* ---- Rubrique 2 : compétence ---- */
-const c = SITE.competence;
-const listeAC = c.apprentissagesCritiques.length
-  ? "<ul class='ac'>" + c.apprentissagesCritiques.map(a => "<li>" + a + "</li>").join("") + "</ul>"
-  : "<p class='a-completer'>Apprentissages critiques à compléter.</p>";
-$("competence-bandeau").innerHTML =
-  "<h3>" + (c.nom ? c.nom : "<span class='a-completer'>Compétence à choisir et à compléter</span>") + "</h3>" +
-  (c.description ? "<p>" + c.description + "</p>" : "") + listeAC;
+/* ---- Rubrique 2 : référentiel (une carte par compétence) ---- */
+$("referentiel").innerHTML = SITE.competences.map(comp => {
+  const estChoisie = comp.id === SITE.competenceChoisie;
+  const niveaux = comp.niveaux.map(n =>
+    "<div class='niveau'><h4>" + n.niveau + " : " + n.titre +
+    "<span class='statut" + (n.statut === "Validé" ? " valide" : "") + "'>" + n.statut + "</span></h4>" +
+    "<ul class='ac'>" + n.ac.map(a => "<li><span class='code'>" + a.code + "</span> " + a.texte + "</li>").join("") + "</ul></div>"
+  ).join("");
+  return "<article class='carte" + (estChoisie ? " choisie" : "") + "'><h3>" + comp.nom +
+         (estChoisie ? " (ma compétence)" : "") + "</h3><p>" + comp.intitule + "</p>" + niveaux + "</article>";
+}).join("");
+
+/* ---- Rubrique 2 : ma compétence choisie ---- */
+const maCompetence = SITE.competences.find(x => x.id === SITE.competenceChoisie);
+$("competence-bandeau").innerHTML = maCompetence
+  ? "<h3>Ma compétence : " + maCompetence.nom + "</h3><p>" + maCompetence.intitule + "</p><p>" + ou(SITE.choixExplication) + "</p>"
+  : "<h3><span class='a-completer'>Compétence à choisir et à compléter</span></h3>";
 
 /* ---- Projets : un bloc repliable par projet, avec les 8 parties ---- */
 function htmlPreuves(liste) {
@@ -383,12 +481,17 @@ function htmlPreuves(liste) {
     return "<div class='preuve'><a href='" + p.fichier + "' target='_blank' rel='noopener'>" + legende + "</a></div>";
   }).join("") + "</div>";
 }
+/* Compétences d’un projet : pastilles des codes AC + texte libre */
+function htmlCompetences(p) {
+  const tags = p.ac.length ? "<div class='tags'>" + p.ac.map(c => "<span>" + c + "</span>").join("") + "</div>" : "";
+  return tags + (p.competences || (p.ac.length ? "" : ou("")));
+}
 $("projets").innerHTML = SITE.projets.map(p =>
   "<details class='projet'><summary><span>" + p.titre + "</span><span class='type-projet'>" + p.type + "</span></summary>" +
   "<div class='projet-corps'>" +
   "<div><h4>1. Contexte du projet</h4>" + ou(p.contexte) + "</div>" +
   "<div><h4>2. Objectifs</h4>" + ou(p.objectifs) + "</div>" +
-  "<div><h4>3. Compétences mobilisées</h4>" + ou(p.competences) + "</div>" +
+  "<div><h4>3. Compétences mobilisées</h4>" + htmlCompetences(p) + "</div>" +
   "<div><h4>4. Travail réalisé personnellement</h4>" + ou(p.travailPerso) + "</div>" +
   "<div><h4>5. Difficultés rencontrées</h4>" + ou(p.difficultes) + "</div>" +
   "<div><h4>6. Solutions apportées</h4>" + ou(p.solutions) + "</div>" +
