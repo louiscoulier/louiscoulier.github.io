@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- ============================================================
+     SEO : ce que Google affiche dans ses résultats. À MODIFIER si besoin.
+     ============================================================ -->
+<title>Louis Coulier – Portfolio BUT2 GEII, Électronique et Systèmes Embarqués</title>
+<meta name="description" content="Portfolio de Louis Coulier, étudiant en BUT2 GEII (parcours Électronique et Systèmes Embarqués) à Montpellier : présentation, compétences, parcours et projets STM32.">
+<meta name="author" content="Louis Coulier">
+<meta name="theme-color" content="#0a1633">
+
+<!-- Polices Google (si le réseau est coupé, les polices de secours du CSS prennent le relais) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================
+   1) DESIGN : couleurs, polices, tailles.
+   Pour changer l’apparence, modifie surtout ces variables.
+   ============================================================ */
+:root {
+  --nuit:      #0a1633;  /* bleu nuit : fond principal */
+  --nuit-2:    #101f45;  /* bleu nuit plus clair : cartes */
+  --electrique:#2f7bff;  /* bleu électrique : boutons, accents */
+  --blanc:     #ffffff;
+  --gris:      #a9b6d3;  /* texte secondaire */
+  --trait:     #22345f;  /* bordures discrètes */
+  --titres: "Space Grotesk", "Segoe UI", Arial, sans-serif;
+  --texte:  "IBM Plex Sans", "Segoe UI", Arial, sans-serif;
+  --largeur: 1040px;     /* largeur maximale du contenu */
+}
+
+/* ---------- Base ---------- */
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--nuit); color: var(--blanc);
+       font-family: var(--texte); line-height: 1.65; font-size: 1.05rem; }
+h1, h2, h3 { font-family: var(--titres); line-height: 1.15; margin: 0 0 .6em; }
+h1 { font-size: clamp(2.4rem, 6vw, 4rem); }
+h2 { font-size: clamp(1.6rem, 3.5vw, 2.2rem); }
+h3 { font-size: 1.2rem; }
+p  { margin: 0 0 1em; max-width: 70ch; }
+a  { color: var(--electrique); }
+:focus-visible { outline: 3px solid var(--electrique); outline-offset: 3px; }
+.conteneur { max-width: var(--largeur); margin: 0 auto; padding: 0 1.4rem; }
+.conteneur.large { max-width: 1280px; }       /* rubrique Compétences : plus large pour 4 colonnes */
+section { padding: 4rem 0; }
+.alt { background: var(--nuit-2); }           /* section sur fond un peu plus clair */
+.a-completer { color: #ffd37a; font-style: italic; }  /* texte jaune = à remplir par Louis */
+
+/* ---------- Les 5 « pages » : une seule est visible à la fois ---------- */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ---------- Menu de navigation ---------- */
+header { position: sticky; top: 0; z-index: 10; background: rgba(10,22,51,.92);
+         backdrop-filter: blur(8px); border-bottom: 1px solid var(--trait); }
+nav { display: flex; align-items: center; justify-content: space-between;
+      gap: 1rem; min-height: 64px; flex-wrap: wrap; }
+.logo { font-family: var(--titres); font-weight: 700; color: var(--blanc); text-decoration: none; }
+nav ul { display: flex; gap: 1.4rem; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; }
+nav ul a { color: var(--gris); text-decoration: none; padding: .3rem 0;
+           border-bottom: 2px solid transparent; transition: color .2s, border-color .2s; }
+nav ul a:hover, nav ul a[aria-current="page"] { color: var(--blanc); border-color: var(--electrique); }
+
+/* ---------- Boutons ---------- */
+.bouton { display: inline-block; padding: .75rem 1.4rem; border-radius: 8px; font-weight: 500;
+          text-decoration: none; border: 2px solid var(--electrique);
+          background: var(--electrique); color: var(--blanc);
+          transition: transform .2s, background .2s; }
+.bouton:hover { transform: translateY(-2px); background: #1f63d8; }
+.bouton.contour { background: transparent; }
+.bouton.contour:hover { background: rgba(47,123,255,.15); }
+.boutons { display: flex; gap: .9rem; flex-wrap: wrap; margin-top: 1.6rem; }
+
+/* ---------- Titre des rubriques ---------- */
+.entete { padding: 3.5rem 0 1rem; }
+.entete p { color: var(--gris); font-size: 1.15rem; }
+
+/* ---------- Accueil ---------- */
+#accueil-haut { padding: 6rem 0 7rem; position: relative; overflow: hidden; }
+.hero { display: grid; grid-template-columns: 1.4fr 1fr; gap: 3rem; align-items: center; }
+.sous-titre { color: var(--gris); font-size: 1.2rem; }
+.prenom-trait { color: var(--electrique); }
+/* Pistes de circuit imprimé : seul élément animé du site, au chargement */
+.circuit { position: absolute; inset: auto 0 0 0; width: 100%; height: 120px; opacity: .55; pointer-events: none; }
+.circuit path { fill: none; stroke: var(--electrique); stroke-width: 2;
+                stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: tracer 3.2s ease-out forwards; }
+.circuit circle { fill: var(--electrique); }
+@keyframes tracer { to { stroke-dashoffset: 0; } }
+
+/* Photo : si le fichier photo.jpg n’existe pas, les initiales s’affichent */
+.photo { width: min(100%, 320px); aspect-ratio: 1; border-radius: 20px; margin-left: auto;
+         border: 2px solid var(--electrique); overflow: hidden; background: var(--nuit-2);
+         display: grid; place-items: center; font-family: var(--titres); font-size: 4rem; color: var(--electrique); }
+.photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* ---------- Cartes ---------- */
+.grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.2rem; margin-top: 2rem; }
+.carte { background: var(--nuit-2); border: 1px solid var(--trait); border-radius: 12px; padding: 1.4rem;
+         transition: transform .2s, border-color .2s; }
+.alt .carte { background: var(--nuit); }
+.carte:hover { transform: translateY(-3px); border-color: var(--electrique); }
+.carte h3 { color: var(--electrique); }
+.carte p:last-child { margin-bottom: 0; }
+a.carte { display: block; color: inherit; text-decoration: none; }   /* carte cliquable (accueil) */
+.carte.choisie { border-color: var(--electrique); box-shadow: 0 0 0 1px var(--electrique); }
+
+/* ---------- Compétences : les 4 sur une seule ligne ---------- */
+.ligne-competences { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.ligne-competences .carte { padding: 1.1rem; font-size: .95rem; }
+.ligne-competences .carte h3 { font-size: 1.3rem; }
+.niveau { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--trait); }
+.niveau h4 { margin: 0 0 .5rem; font-family: var(--titres); font-size: 1rem; line-height: 1.35; }
+.statut { display: inline-block; font-size: .8rem; padding: .05rem .6rem; margin-left: .5rem;
+          border-radius: 99px; border: 1px solid var(--electrique); font-family: var(--texte); }
+.statut.valide { background: var(--electrique); }       /* BUT1 validé : pastille pleine */
+.ac { padding-left: 1.1rem; margin: 0; }
+.code { font-family: var(--titres); color: var(--electrique); font-weight: 700; }
+.bandeau { border-left: 4px solid var(--electrique); padding: .4rem 0 .4rem 1.2rem; margin: 0 0 2rem; }
+.bandeau h3 { margin-bottom: .3rem; }
+.tags { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: .5rem; }
+.tags span { border: 1px solid var(--electrique); border-radius: 6px; padding: 0 .5rem; font-size: .9rem; color: var(--electrique); }
+
+/* Projet : bloc repliable (balise <details>) */
+details.projet { background: var(--nuit); border: 1px solid var(--trait); border-radius: 12px;
+                 margin-top: 1.2rem; overflow: hidden; }
+details.projet summary { cursor: pointer; padding: 1.2rem 1.4rem; font-family: var(--titres);
+                         font-size: 1.25rem; list-style: none; display: flex;
+                         justify-content: space-between; gap: 1rem; align-items: center; }
+details.projet summary::-webkit-details-marker { display: none; }
+details.projet summary::after { content: "+"; color: var(--electrique); font-size: 1.6rem; }
+details.projet[open] summary::after { content: "–"; }
+details.projet summary:hover { background: rgba(47,123,255,.1); }
+.type-projet { font-family: var(--texte); font-size: .9rem; color: var(--gris); }
+.projet-corps { padding: 0 1.4rem 1.4rem; display: grid; gap: 1.1rem; }
+.projet-corps h4 { margin: 0 0 .25rem; color: var(--electrique); font-family: var(--titres); }
+.preuves { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: .8rem; }
+.preuve { border: 1px dashed var(--trait); border-radius: 8px; padding: .6rem; font-size: .9rem; color: var(--gris); }
+.preuve img { width: 100%; border-radius: 6px; display: block; margin-bottom: .4rem; }
+
+/* ---------- Parcours : frises chronologiques ---------- */
+.deux-colonnes { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 3rem; }
+.frise { list-style: none; margin: 1.5rem 0 0; padding: 0 0 0 1.5rem; border-left: 2px solid var(--trait); }
+.frise li { position: relative; padding-bottom: 1.8rem; }
+.frise li::before { content: ""; position: absolute; left: -1.95rem; top: .45rem; width: 12px; height: 12px;
+                    border-radius: 50%; background: var(--electrique); }
+.frise .periode { color: var(--gris); font-size: .9rem; }
+.frise h3 { margin: .1rem 0 .1rem; }
+.frise .lieu { color: var(--electrique); margin-bottom: .4rem; }
+
+/* ---------- Pied de page ---------- */
+footer { border-top: 1px solid var(--trait); padding: 2.5rem 0; color: var(--gris); }
+footer a { color: var(--blanc); }
+
+/* ---------- Adaptation tablettes et smartphones ---------- */
+@media (max-width: 900px) { .ligne-competences { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .hero { grid-template-columns: 1fr; }
+  .photo { margin: 0; width: 200px; order: -1; }
+  section { padding: 3rem 0; }
+}
+@media (max-width: 600px) { .ligne-competences { grid-template-columns: 1fr; } }
+
+/* Respect des personnes qui désactivent les animations dans leur système */
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .circuit path { stroke-dashoffset: 0; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ============================================================
+     2) STRUCTURE DE LA PAGE
+     Un seul fichier, mais 5 « pages » (rubriques). Cliquer dans le menu
+     affiche une seule rubrique à la fois. Les textes ne sont PAS écrits
+     ici : ils viennent du bloc CONTENU (section 3) plus bas.
+     ============================================================ -->
+
+<!-- Menu : généré automatiquement à partir de « menu » dans le contenu -->
+<header id="entete"></header>
+
+<main>
+
+  <!-- ===== RUBRIQUE 1 : ACCUEIL ===== -->
+  <div class="page" id="page-accueil">
+    <section id="accueil-haut">
+      <div class="conteneur hero">
+        <div>
+          <h1 id="accueil-titre"></h1>
+          <p class="sous-titre" id="accueil-accroche"></p>
+          <div class="boutons" id="accueil-boutons"></div>
+        </div>
+        <div class="photo" id="photo"></div>
+      </div>
+      <!-- Décoration : pistes de circuit imprimé qui se tracent au chargement -->
+      <svg class="circuit" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 90 H180 L220 50 H420 L460 90 H700 L740 40 H1000 L1040 80 H1200"/>
+        <circle cx="220" cy="50" r="5"/><circle cx="460" cy="90" r="5"/>
+        <circle cx="740" cy="40" r="5"/><circle cx="1040" cy="80" r="5"/>
+      </svg>
+    </section>
+    <section class="alt">
+      <div class="conteneur">
+        <h2>Explorer mon portfolio</h2>
+        <div class="grille" id="tuiles"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== RUBRIQUE 2 : PRÉSENTATION ===== -->
+  <div class="page" id="page-presentation">
+    <section class="entete">
+      <div class="conteneur">
+        <h1>Présentation</h1>
+        <p>Qui je suis, ce qui me motive et où je veux aller.</p>
+      </div>
+    </section>
+    <section style="padding-top:1rem">
+      <div class="conteneur"><div class="grille" id="presentation-cartes" style="margin-top:0"></div></div>
+    </section>
+  </div>
+
+  <!-- ===== RUBRIQUE 3 : COMPÉTENCES ===== -->
+  <div class="page" id="page-competences">
+    <section class="entete">
+      <div class="conteneur">
+        <h1>Compétences</h1>
+        <p>Les compétences de mon parcours Électronique et Systèmes Embarqués : apprentissages critiques du BUT1 (validés) et du BUT2 (en cours de validation).</p>
+      </div>
+    </section>
+    <!-- Les 4 compétences sur une seule ligne (conteneur « large ») -->
+    <section style="padding-top:1rem">
+      <div class="conteneur large"><div class="ligne-competences" id="referentiel"></div></div>
+    </section>
+    <section class="alt">
+      <div class="conteneur">
+        <div class="bandeau" id="competence-bandeau"></div>
+        <h2>Projets et preuves</h2>
+        <div id="projets"></div>
+        <div class="grille">
+          <div class="carte" id="analyse"></div>
+          <div class="carte" id="autocritique"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== RUBRIQUE 4 : PARCOURS ===== -->
+  <div class="page" id="page-parcours">
+    <section class="entete">
+      <div class="conteneur">
+        <h1>Parcours</h1>
+        <p>Mon parcours scolaire et mes expériences.</p>
+      </div>
+    </section>
+    <section style="padding-top:1rem">
+      <div class="conteneur deux-colonnes">
+        <div><h2>Parcours scolaire</h2><div id="frise-scolaire"></div></div>
+        <div><h2>Expériences</h2><div id="frise-experiences"></div></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== RUBRIQUE 5 : CONTACT ===== -->
+  <div class="page" id="page-contact">
+    <section class="entete">
+      <div class="conteneur">
+        <h1>Contact</h1>
+        <p>Mon CV, mon LinkedIn et mes coordonnées.</p>
+      </div>
+    </section>
+    <section style="padding-top:1rem">
+      <div class="conteneur"><div class="grille" id="contact-cartes" style="margin-top:0"></div></div>
+    </section>
+  </div>
+
+</main>
+
+<!-- Pied de page : généré automatiquement -->
+<footer id="pied"></footer>
+
+
+<script>
+/* ============================================================
+   3) CONTENU : C’EST ICI QUE TU MODIFIES TES TEXTES
+   ------------------------------------------------------------
+   Règles simples :
+   - Ne touche pas aux mots avant les « : » (prenom, titre…).
+   - Change seulement le texte entre guillemets "...".
+   - Garde les virgules à la fin des lignes.
+   - Les textes « À compléter » s’affichent en jaune : remplace-les.
+   - Tu peux utiliser du HTML dans les textes (<b>gras</b>, <a href="">lien</a>).
+   ============================================================ */
+const SITE = {
+
+  /* ---------- Identité ---------- */
+  prenom: "Louis",
+  nomComplet: "Louis Coulier",
+  accroche: "Étudiant en 2e année de BUT GEII, parcours Électronique et Systèmes Embarqués, à Montpellier. Je conçois et programme des systèmes embarqués autour de microcontrôleurs STM32.",
+
+  /* Photo : envoie ton image sur GitHub à côté de index.html, sous le nom photo.jpg
+     (pas de dossier nécessaire). Sans fichier, tes initiales s’affichent. */
+  photo: "photo.jpg",
+  initiales: "LC",
+
+  /* CV : envoie ton PDF sur GitHub à côté de index.html, sous le nom cv.pdf */
+  cv: "cv.pdf",
+  /* LinkedIn : colle l’adresse de ton profil entre guillemets.
+     Tant que c’est vide (""), le bouton reste caché. */
+  linkedin: "",
+
+  /* ---------- Contact ---------- */
+  email: "",            // ex : "prenom.nom@exemple.fr" (vide = non affiché)
+  ville: "Montpellier",
+  formation: "IUT de Montpellier – BUT Génie Électrique et Informatique Industrielle",
+
+  /* ---------- Menu : les 5 rubriques ----------
+     id = nom de la rubrique (ne pas changer) ; label = texte du menu ;
+     desc = texte des tuiles de l’accueil. */
+  menu: [
+    { id: "accueil",      label: "Accueil",      desc: "" },
+    { id: "presentation", label: "Présentation", desc: "Qui je suis, mes motivations et mon projet professionnel." },
+    { id: "competences",  label: "Compétences",  desc: "Mes compétences de BUT1 et BUT2, mes projets et les preuves de mes réalisations." },
+    { id: "parcours",     label: "Parcours",     desc: "Mon parcours scolaire et mes expériences." },
+    { id: "contact",      label: "Contact",      desc: "Mon CV, mon LinkedIn et mes coordonnées." }
+  ],
+
+  /* ---------- RUBRIQUE PRÉSENTATION : une carte par question ----------
+     Pour en ajouter une, copie une ligne { q: "...", r: "..." } à la suite. */
+  presentation: [
+    { q: "Qui suis-je ?",
+      r: "Je m’appelle Louis Coulier, étudiant en BUT2 GEII, parcours Électronique et Systèmes Embarqués. Mes centres d’intérêt : l’électronique, la programmation, les systèmes embarqués, l’informatique et l’automobile." },
+    { q: "Pourquoi le BUT GEII ?",
+      r: "<span class='a-completer'>À compléter : ce qui t’a donné envie de choisir cette formation.</span>" },
+    { q: "Pourquoi l’électronique et les systèmes embarqués ?",
+      r: "<span class='a-completer'>À compléter : ce qui te passionne dans ce domaine.</span>" },
+    { q: "Mes motivations",
+      r: "<span class='a-completer'>À compléter.</span>" },
+    { q: "Mes qualités et compétences",
+      r: "Programmation en C et en Python, développement avec STM32CubeIDE sur microcontrôleur STM32F303K8. <span class='a-completer'>À compléter : qualités personnelles, autres compétences.</span>" },
+    { q: "Mon projet professionnel",
+      r: "<span class='a-completer'>À compléter.</span>" },
+    { q: "Mes ambitions pour la suite",
+      r: "<span class='a-completer'>À compléter : poursuite d’études, école d’ingénieurs, alternance, etc.</span>" }
+  ],
+
+  /* ---------- RUBRIQUE PARCOURS ----------
+     Une ligne de la frise = un bloc { periode, titre, lieu, texte }.
+     Pour en ajouter un, copie un bloc complet à la suite. Le plus récent en premier. */
+  parcoursScolaire: [
+    { periode: "2026 – en cours", titre: "BUT GEII, 2e année, parcours Électronique et Systèmes Embarqués",
+      lieu: "Montpellier", texte: "<span class='a-completer'>À compléter : ce que tu y fais, tes projets.</span>" },
+    { periode: "À compléter", titre: "BUT GEII, 1re année",
+      lieu: "Montpellier", texte: "<span class='a-completer'>À compléter.</span>" },
+    { periode: "À compléter", titre: "Baccalauréat",
+      lieu: "À compléter", texte: "<span class='a-completer'>À compléter : série, options, mention.</span>" }
+  ],
+  experiences: [
+    // Stage, alternance, job d’été, projet personnel, engagement associatif…
+    { periode: "À compléter", titre: "Expérience à ajouter",
+      lieu: "À compléter", texte: "<span class='a-completer'>À compléter : stage, alternance, job, projet personnel…</span>" }
+  ],
+
+  /* ---------- RUBRIQUE COMPÉTENCES : référentiel (parcours ESE) ----------
+     Source : référentiel de compétences GEII, parcours ESE.
+     Seuls les niveaux BUT1 (validés) et BUT2 (en cours) sont repris.
+     statut : "Validé" = pastille bleue pleine ; "En cours" = pastille vide.
+     Quand tu valides un niveau, remplace "En cours" par "Validé". */
+  competences: [
+    {
+      id: "concevoir",
+      nom: "Concevoir",
+      intitule: "Concevoir la partie GEII d’un système",
+      niveaux: [
+        { niveau: "BUT1", statut: "Validé",
+          titre: "Mener une conception partielle intégrant une démarche projet",
+          ac: [
+            { code: "AC11.01", texte: "Produire une analyse fonctionnelle d’un système simple" },
+            { code: "AC11.02", texte: "Réaliser un prototype pour des solutions techniques matériel et/ou logiciel" },
+            { code: "AC11.03", texte: "Rédiger un dossier de fabrication à partir d’un dossier de conception" }
+          ] },
+        { niveau: "BUT2", statut: "En cours",
+          titre: "Concevoir un système en fiabilisant les solutions proposées",
+          ac: [
+            { code: "AC21.01", texte: "Proposer des solutions techniques liées à l’analyse fonctionnelle" },
+            { code: "AC21.02", texte: "Dérisquer les solutions techniques retenues" }
+          ] }
+      ]
+    },
+    {
+      id: "verifier",
+      nom: "Vérifier",
+      intitule: "Vérifier la partie GEII d’un système",
+      niveaux: [
+        { niveau: "BUT1", statut: "Validé",
+          titre: "Effectuer les tests et mesures nécessaires à une vérification d’un système",
+          ac: [
+            { code: "AC12.01", texte: "Appliquer une procédure d’essais" },
+            { code: "AC12.02", texte: "Identifier un dysfonctionnement" },
+            { code: "AC12.03", texte: "Décrire un dysfonctionnement" }
+          ] },
+        { niveau: "BUT2", statut: "En cours",
+          titre: "Mettre en place un protocole de tests pour valider le fonctionnement d’un système",
+          ac: [
+            { code: "AC22.01", texte: "Identifier les tests et mesures à mettre en place pour valider le fonctionnement d’un système" },
+            { code: "AC22.02", texte: "Certifier le fonctionnement d’un nouvel équipement industriel" }
+          ] }
+      ]
+    },
+    {
+      id: "maintenir",
+      nom: "Maintenir",
+      intitule: "Assurer le maintien en condition opérationnelle d’un système",
+      niveaux: [
+        /* Pas de niveau BUT1 pour cette compétence dans le référentiel */
+        { niveau: "BUT2", statut: "En cours",
+          titre: "Intervenir sur un système pour effectuer une opération de maintenance",
+          ac: [
+            { code: "AC23.01", texte: "Exécuter l’entretien et le contrôle d’un système en respectant une procédure" },
+            { code: "AC23.02", texte: "Exécuter une opération de maintenance (corrective, préventive, améliorative)" },
+            { code: "AC23.03", texte: "Diagnostiquer un dysfonctionnement dans un système" },
+            { code: "AC23.04", texte: "Identifier la cause racine du dysfonctionnement" }
+          ] }
+      ]
+    },
+    {
+      id: "implanter",
+      nom: "Implanter",
+      intitule: "Implanter un système matériel ou logiciel",
+      niveaux: [
+        /* Pas de niveau BUT1 pour cette compétence dans le référentiel */
+        { niveau: "BUT2", statut: "En cours",
+          titre: "Réaliser un système en mettant en place une démarche qualité en conformité avec le dossier de fabrication",
+          ac: [
+            { code: "AC24.01ESE", texte: "Appliquer une procédure de fabrication pour implanter les composants matériels et/ou logiciels dans un système" },
+            { code: "AC24.02ESE", texte: "Évaluer la conformité du système" }
+          ] }
+      ]
+    }
+  ],
+
+  /* La compétence que tu développes dans ton portfolio (une seule).
+     Tu n’as pas encore choisi : laisse "" pour l’instant.
+     Quand tu auras décidé, écris son id : "concevoir", "verifier", "maintenir" ou "implanter". */
+  competenceChoisie: "",
+  /* Pourquoi cette compétence ? Comment tes projets la développent ? */
+  choixExplication: "",
+
+  /* ---------- Les projets (rubrique Compétences) ----------
+     POUR AJOUTER UN PROJET : copie un bloc complet { ... }, colle-le
+     à la suite (sans oublier la virgule entre deux blocs) et remplis-le.
+     Une valeur vide ("") affiche automatiquement « À compléter ».
+     "ac" : codes des apprentissages critiques mobilisés, ex : ["AC21.01", "AC22.01"]
+     "preuves" : fichiers envoyés sur GitHub à côté de index.html.
+       type "image" : photo, capture, schéma | type "pdf" : document | type "lien" : adresse web */
+  projets: [
+    {
+      titre: "Station météorologique connectée et autonome en énergie",
+      type: "Projet SAE",        // SAE, Projet tuteuré, Projet personnel, Stage…
+      contexte: "",              // pourquoi ce projet, avec qui, quand
+      objectifs: "Concevoir une station météo connectée, autonome en énergie, avec acquisition de données de capteurs (anémomètre, pluviomètre) autour d’un microcontrôleur STM32F303K8.",
+      ac: [],
+      competences: "",
+      travailPerso: "Programmation du STM32 en C avec STM32CubeIDE, simulation et acquisition des données capteurs, gestion de l’alimentation par panneau solaire et batterie Li-Ion. À préciser : ta part exacte dans le projet.",
+      difficultes: "",
+      solutions: "",
+      preuves: [
+        // { type: "image", fichier: "station-meteo-schema.png", legende: "Schéma de la station" },
+        // { type: "pdf",   fichier: "rapport-station.pdf",       legende: "Rapport de projet" },
+      ],
+      bilan: ""                  // réussites, erreurs, axes d’amélioration
+    },
+    {
+      titre: "Commande d’un moteur pas à pas avec un STM32",
+      type: "Projet",
+      contexte: "", objectifs: "Commander un moteur pas à pas avec un microcontrôleur STM32.",
+      ac: [], competences: "", travailPerso: "", difficultes: "", solutions: "",
+      preuves: [], bilan: ""
+    }
+  ],
+
+  /* ---------- Analyse personnelle et autocritique globales (rubrique Compétences) ---------- */
+  analyse: "",       // ton regard sur l’ensemble de tes réalisations
+  autocritique: "",  // réussites, difficultés, erreurs, axes d’amélioration
+
+  piedNote: "© " + new Date().getFullYear() + " Louis Coulier – Portfolio BUT2 GEII"
+};
+
+
+/* ============================================================
+   4) MOTEUR DU SITE : transforme le contenu ci-dessus en page.
+   Tu n’as normalement PAS besoin de modifier ce qui suit.
+   ============================================================ */
+
+/* Raccourci pour trouver un élément de la page par son id */
+const $ = (id) => document.getElementById(id);
+
+/* Affiche le texte, ou « À compléter » en jaune s’il est vide */
+function ou(texte) {
+  return texte ? texte : "<span class='a-completer'>À compléter.</span>";
+}
+
+/* ---------- Menu ---------- */
+$("entete").innerHTML =
+  "<nav class='conteneur' aria-label='Navigation principale'>" +
+  "<a class='logo' href='#accueil'>" + SITE.nomComplet + "</a><ul>" +
+  SITE.menu.map(m => "<li><a href='#" + m.id + "' data-lien='" + m.id + "'>" + m.label + "</a></li>").join("") +
+  "</ul></nav>";
+
+/* ---------- Pied de page ---------- */
+let infos = SITE.formation + " – " + SITE.ville;
+if (SITE.email) infos += "<br>E-mail : <a href='mailto:" + SITE.email + "'>" + SITE.email + "</a>";
+if (SITE.linkedin) infos += "<br>LinkedIn : <a href='" + SITE.linkedin + "' target='_blank' rel='noopener'>profil</a>";
+$("pied").innerHTML = "<div class='conteneur'><p>" + infos + "</p><p>" + SITE.piedNote + "</p></div>";
+
+/* ---------- Boutons CV / LinkedIn (LinkedIn n’apparaît que si l’adresse est renseignée) ---------- */
+function boutonsCvLinkedin() {
+  let h = "<a class='bouton' href='" + SITE.cv + "' download>Télécharger mon CV</a>";
+  if (SITE.linkedin) h += "<a class='bouton contour' href='" + SITE.linkedin + "' target='_blank' rel='noopener'>Mon LinkedIn</a>";
+  return h;
+}
+
+/* ---------- Accueil ---------- */
+$("accueil-titre").innerHTML = "Bonjour, je suis <span class='prenom-trait'>" + SITE.prenom + "</span>";
+$("accueil-accroche").textContent = SITE.accroche;
+$("accueil-boutons").innerHTML = "<a class='bouton' href='#competences'>Voir mes compétences</a>" + boutonsCvLinkedin();
+
+/* Photo : si le fichier est introuvable, on affiche les initiales */
+const zonePhoto = $("photo");
+const img = new Image();
+img.alt = "Portrait de " + SITE.nomComplet;
+img.onload = () => { zonePhoto.textContent = ""; zonePhoto.appendChild(img); };
+img.onerror = () => { zonePhoto.textContent = SITE.initiales; };
+img.src = SITE.photo;
+
+/* Tuiles qui ouvrent les autres rubriques */
+$("tuiles").innerHTML = SITE.menu.filter(m => m.id !== "accueil").map(m =>
+  "<a class='carte' href='#" + m.id + "'><h3>" + m.label + "</h3><p>" + m.desc + "</p></a>"
+).join("");
+
+/* ---------- Présentation ---------- */
+$("presentation-cartes").innerHTML = SITE.presentation
+  .map(p => "<article class='carte'><h3>" + p.q + "</h3><p>" + p.r + "</p></article>")
+  .join("");
+
+/* ---------- Parcours : deux frises ---------- */
+function htmlFrise(liste) {
+  return "<ul class='frise'>" + liste.map(e =>
+    "<li><div class='periode'>" + e.periode + "</div><h3>" + e.titre + "</h3>" +
+    "<div class='lieu'>" + e.lieu + "</div><p>" + e.texte + "</p></li>"
+  ).join("") + "</ul>";
+}
+$("frise-scolaire").innerHTML = htmlFrise(SITE.parcoursScolaire);
+$("frise-experiences").innerHTML = htmlFrise(SITE.experiences);
+
+/* ---------- Compétences : les 4 cartes sur une ligne ---------- */
+$("referentiel").innerHTML = SITE.competences.map(comp => {
+  const estChoisie = comp.id === SITE.competenceChoisie;
+  const niveaux = comp.niveaux.map(n =>
+    "<div class='niveau'><h4>" + n.niveau + " : " + n.titre +
+    "<span class='statut" + (n.statut === "Validé" ? " valide" : "") + "'>" + n.statut + "</span></h4>" +
+    "<ul class='ac'>" + n.ac.map(a => "<li><span class='code'>" + a.code + "</span> " + a.texte + "</li>").join("") + "</ul></div>"
+  ).join("");
+  return "<article class='carte" + (estChoisie ? " choisie" : "") + "'><h3>" + comp.nom +
+         (estChoisie ? " (ma compétence)" : "") + "</h3><p>" + comp.intitule + "</p>" + niveaux + "</article>";
+}).join("");
+
+/* Ma compétence choisie */
+const maCompetence = SITE.competences.find(x => x.id === SITE.competenceChoisie);
+$("competence-bandeau").innerHTML = maCompetence
+  ? "<h3>Ma compétence : " + maCompetence.nom + "</h3><p>" + maCompetence.intitule + "</p><p>" + ou(SITE.choixExplication) + "</p>"
+  : "<h3><span class='a-completer'>Compétence à choisir et à compléter</span></h3>";
+
+/* Compétences d’un projet : pastilles des codes AC + texte libre */
+function htmlCompetences(p) {
+  const tags = p.ac.length ? "<div class='tags'>" + p.ac.map(c => "<span>" + c + "</span>").join("") + "</div>" : "";
+  return tags + (p.competences || (p.ac.length ? "" : ou("")));
+}
+
+/* Preuves : images, PDF ou liens */
+function htmlPreuves(liste) {
+  if (!liste.length) return "<p class='a-completer'>Preuves à ajouter (photos, schémas, programmes, PDF…).</p>";
+  return "<div class='preuves'>" + liste.map(p => {
+    const legende = p.legende || p.fichier;
+    if (p.type === "image") return "<figure class='preuve' style='margin:0'><img src='" + p.fichier + "' alt='" + legende + "' loading='lazy'>" + legende + "</figure>";
+    if (p.type === "pdf")   return "<div class='preuve'><a href='" + p.fichier + "' target='_blank' rel='noopener'>PDF : " + legende + "</a></div>";
+    return "<div class='preuve'><a href='" + p.fichier + "' target='_blank' rel='noopener'>" + legende + "</a></div>";
+  }).join("") + "</div>";
+}
+
+/* Un bloc repliable par projet, avec les 8 parties demandées */
+$("projets").innerHTML = SITE.projets.map(p =>
+  "<details class='projet'><summary><span>" + p.titre + "</span><span class='type-projet'>" + p.type + "</span></summary>" +
+  "<div class='projet-corps'>" +
+  "<div><h4>1. Contexte du projet</h4>" + ou(p.contexte) + "</div>" +
+  "<div><h4>2. Objectifs</h4>" + ou(p.objectifs) + "</div>" +
+  "<div><h4>3. Compétences mobilisées</h4>" + htmlCompetences(p) + "</div>" +
+  "<div><h4>4. Travail réalisé personnellement</h4>" + ou(p.travailPerso) + "</div>" +
+  "<div><h4>5. Difficultés rencontrées</h4>" + ou(p.difficultes) + "</div>" +
+  "<div><h4>6. Solutions apportées</h4>" + ou(p.solutions) + "</div>" +
+  "<div><h4>7. Preuves et illustrations</h4>" + htmlPreuves(p.preuves) + "</div>" +
+  "<div><h4>8. Bilan personnel et autocritique</h4>" + ou(p.bilan) + "</div>" +
+  "</div></details>"
+).join("");
+
+$("analyse").innerHTML = "<h3>Analyse personnelle</h3><p>" + ou(SITE.analyse) + "</p>";
+$("autocritique").innerHTML = "<h3>Autocritique</h3><p>" + ou(SITE.autocritique) + "</p>";
+
+/* ---------- Contact ---------- */
+$("contact-cartes").innerHTML =
+  "<article class='carte'><h3>Formation</h3><p>" + SITE.formation + "<br>" + SITE.ville + "</p></article>" +
+  "<article class='carte'><h3>Écrire ou me retrouver</h3><p>" +
+    (SITE.email ? "E-mail : <a href='mailto:" + SITE.email + "'>" + SITE.email + "</a>" : "<span class='a-completer'>Adresse e-mail à renseigner dans le contenu (email)</span>") +
+    (SITE.linkedin ? "<br>LinkedIn : <a href='" + SITE.linkedin + "' target='_blank' rel='noopener'>mon profil</a>" : "<br><span class='a-completer'>Lien LinkedIn à renseigner (linkedin)</span>") +
+  "</p></article>" +
+  "<article class='carte'><h3>Mon CV</h3><p><a class='bouton' href='" + SITE.cv + "' download>Télécharger mon CV (PDF)</a></p></article>";
+
+/* ============================================================
+   5) NAVIGATION ENTRE LES RUBRIQUES
+   L’adresse change (#presentation, #competences…) : on affiche
+   uniquement la rubrique demandée et on souligne le menu.
+   ============================================================ */
+function afficherRubrique() {
+  const ids = SITE.menu.map(m => m.id);
+  let id = location.hash.slice(1);
+  if (!ids.includes(id)) id = "accueil";                 // adresse inconnue : retour à l’accueil
+  document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === "page-" + id));
+  document.querySelectorAll("[data-lien]").forEach(a => {
+    if (a.dataset.lien === id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
+  document.title = SITE.nomComplet + " – " + SITE.menu.find(m => m.id === id).label + " | Portfolio BUT2 GEII";
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", afficherRubrique);
+afficherRubrique();
+</script>
+</body>
+</html>
